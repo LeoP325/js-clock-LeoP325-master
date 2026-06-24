@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣黑熊咕咕鐘</title>
+    <style>
+        :root {
+            /* 配色改為台灣黑熊的主題色：鋼鐵深黑、岩石深灰與象牙白 */
+            --bear-black: #111111;
+            --bear-dark: #222222;
+            --bear-grey: #444444;
+            --v-white: #f5f5f5; /* 經典胸前 V 字白 */
+            --gold: #dfb76c;
+        }
+        body {
+            background-color: #dcd7ca; /* 溫暖的自然岩石壁紙色 */
+            font-family: 'Times New Roman', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+        .clock-container {
+            position: relative;
+            width: 320px;
+            height: 540px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* 頂部改為台灣黑熊圓耳朵造型意象 */
+        .stag-top {
+            width: 220px; height: 60px;
+            background-color: var(--bear-black);
+            border-radius: 30px 30px 0 0;
+            position: relative; z-index: 2;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .stag-top::before, .stag-top::after {
+            content: ""; position: absolute;
+            width: 50px; height: 50px;
+            background-color: var(--bear-black);
+            border-radius: 50%; top: -20px;
+        }
+        .stag-top::before { left: 15px; } /* 左熊耳 */
+        .stag-top::after { right: 15px; } /* 右熊耳 */
+
+        /* 鐘面與屋頂銜接處：台灣黑熊最經典的 V 字胸章 (V-shaped mark) */
+        .decor-bar {
+            width: 240px; height: 45px;
+            background-color: var(--bear-dark);
+            margin-top: -5px;
+            position: relative; z-index: 3;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            display: flex; justify-content: center;
+        }
+        .decor-bar::before {
+            content: ""; position: absolute; top: 0;
+            width: 0; height: 0;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-top: 35px solid var(--v-white); /* 純 CSS 繪製黃金比例 V 字胸前白毛 */
+        }
+        
+        /* 咕咕鐘主體：化身為厚實的黑熊軀幹質感 */
+        .clock-body {
+            width: 240px; height: 330px;
+            background-color: var(--bear-dark);
+            border: 12px solid var(--bear-black);
+            border-radius: 0 0 25px 25px; /* 底部帶圓弧，模擬黑熊圓滾滾的身體 */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            position: relative;
+            display: flex; justify-content: center;
+            align-items: center; margin-top: -5px; z-index: 1;
+        }
+        /* 報時黑熊樹洞門 */
+        .cuckoo-door {
+            position: absolute; top: 15px;
+            width: 60px; height: 60px;
+            background-color: var(--bear-black);
+            border: 3px solid var(--bear-grey);
+            border-radius: 30px 30px 0 0; z-index: 4;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .cuckoo-door::before, .cuckoo-door::after {
+            content: ""; position: absolute; width: 50%; height: 100%;
+            background-color: var(--bear-grey);
+            border: 1px solid var(--bear-black);
+            transition: transform 0.4s ease;
+        }
+        .cuckoo-door::before { left: 0; transform-origin: left; }
+        .cuckoo-door::after { right: 0; transform-origin: right; }
+        .cuckoo-door.open::before { transform: rotateY(-110deg); }
+        .cuckoo-door.open::after { transform: rotateY(110deg); }
+        
+        /* 探出頭報時的台灣黑熊 */
+        .deer-avatar {
+            font-size: 26px; transform: scale(0);
+            transition: transform 0.3s ease; position: absolute; z-index: 2;
+        }
+        .cuckoo-door.open .deer-avatar {
+            transform: scale(1.3); animation: bearPop 0.4s infinite alternate;
+        }
+        @keyframes bearPop {
+            0% { transform: scale(1.3) translateY(0); }
+            100% { transform: scale(1.3) translateY(-5px); }
+        }
+
+        /* 石質古典鐘面 */
+        .dial {
+            width: 165px; height: 165px;
+            background-color: var(--bear-black);
+            border: 4px solid var(--bear-grey);
+            border-radius: 50%; position: relative;
+            margin-top: 60px; box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+        }
+        .center-dot {
+            width: 12px; height: 12px; background-color: var(--gold);
+            border-radius: 50%; position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10;
+        }
+        .hand {
+            position: absolute; bottom: 50%; left: 50%;
+            background-color: var(--v-white); transform-origin: bottom center;
+            border-radius: 4px 4px 0 0;
+        }
+        .hour-hand { width: 6px; height: 40px; margin-left: -3px; z-index: 7; }
+        .minute-hand { width: 4px; height: 58px; margin-left: -2px; z-index: 8; }
+        .second-hand { width: 2px; height: 68px; margin-left: -1px; background-color: #c94a4a; z-index: 9; }
+        
+        .number {
+            position: absolute; width: 100%; height: 100%;
+            text-align: center; color: var(--v-white);
+            font-weight: bold; font-size: 13px; padding: 6px;
+            box-sizing: border-box; transform-origin: center center;
+        }
+        /* 12組羅馬數字 */
+        .n1{transform:rotate(30deg)}.n1 s{transform:rotate(-30deg)}
+        .n2{transform:rotate(60deg)}.n2 s{transform:rotate(-60deg)}
+        .n3{transform:rotate(90deg)}.n3 s{transform:rotate(-90deg)}
+        .n4{transform:rotate(120deg)}.n4 s{transform:rotate(-120deg)}
+        .n5{transform:rotate(150deg)}.n5 s{transform:rotate(-150deg)}
+        .n6{transform:rotate(180deg)}.n6 s{transform:rotate(-180deg)}
+        .n7{transform:rotate(210deg)}.n7 s{transform:rotate(-210deg)}
+        .n8{transform:rotate(240deg)}.n8 s{transform:rotate(-240deg)}
+        .n9{transform:rotate(270deg)}.n9 s{transform:rotate(-270deg)}
+        .n10{transform:rotate(300deg)}.n10 s{transform:rotate(-300deg)}
+        .n11{transform:rotate(330deg)}.n11 s{transform:rotate(-330deg)}
+        .n12{transform:rotate(0deg)}.n12 s{transform:rotate(0deg)}
+        .number s { display: block; text-decoration: none; }
+
+        /* 重錘外觀改為台灣高山常見的巨石岩塊意象 */
+        .bottom-decor { display: flex; justify-content: space-between; width: 130px; margin-top: -5px; }
+        .pine-cone {
+            width: 24px; height: 55px;
+            background: linear-gradient(135deg, var(--bear-black), var(--bear-grey));
+            border-radius: 40% 40% 40% 40%; position: relative;
+            box-shadow: 0 5px 8px rgba(0,0,0,0.4);
+        }
+        .pine-cone::before { content: ""; position: absolute; width: 2px; height: 45px; background: #555; top: -45px; left: 11px; }
+        
+        /* 搖擺的台灣中央山脈針葉樹葉擺錘 */
+        .pendulum {
+            width: 32px; height: 32px; background-color: var(--bear-dark);
+            border: 3px solid var(--bear-black); border-radius: 50%;
+            position: absolute; bottom: 35px; left: 144px;
+            transform-origin: top center; animation: swing 1s ease-in-out infinite alternate;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .pendulum::before { content: ""; position: absolute; width: 4px; height: 100px; background: var(--bear-black); top: -100px; left: 14px; }
+        @keyframes swing { 0% { transform: rotate(-12deg); } 100% { transform: rotate(12deg); } }
+
+        .control-panel { margin-top: 35px; text-align: center; }
+        .btn-trigger {
+            background: linear-gradient(to bottom, var(--bear-grey), var(--bear-black));
+            color: var(--v-white); border: 2px solid var(--bear-black);
+            padding: 12px 28px; font-size: 15px; font-weight: bold;
+            border-radius: 25px; cursor: pointer; box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+        }
+        .btn-trigger:active { transform: translateY(1px); box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .status-text { margin-top: 12px; font-size: 14px; color: var(--bear-black); font-weight: bold; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div class="stag-top"></div>
+        <div class="decor-bar"></div>
+        <div class="clock-body">
+            <!-- 報時台灣黑熊出沒 -->
+            <div class="cuckoo-door" id="cuckooDoor"><div class="deer-avatar">🐻</div></div>
+            <div class="dial">
+                <div class="center-dot"></div>
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand minute-hand" id="minuteHand"></div>
+                <div class="hand second-hand" id="secondHand"></div>
+                <!-- 12組完整羅馬數字刻度 -->
+                <div class="number n1"><s>Ⅰ</s></div><div class="number n2"><s>Ⅱ</s></div>
+                <div class="number n3"><s>Ⅲ</s></div><div class="number n4"><s>Ⅳ</s></div>
+                <div class="number n5"><s>Ⅴ</s></div><div class="number n6"><s>Ⅵ</s></div>
+                <div class="number n7"><s>Ⅶ</s></div><div class="number n8"><s>Ⅷ</s></div>
+                <div class="number n9"><s>Ⅸ</s></div><div class="number n10"><s>Ⅹ</s></div>
+                <div class="number n11"><s>Ⅺ</s></div><div class="number n12"><s>Ⅻ</s></div>
+            </div>
+        </div>
+        <div class="pendulum"></div>
+        <div class="bottom-decor"><div class="pine-cone"></div><div class="pine-cone"></div></div>
+    </div>
+
+    <div class="control-panel">
+        <button class="btn-trigger" id="randomBtn">✨ 隨機觸發 12 種世界熊科野性咆哮</button>
+        <div class="status-text" id="statusText">正在同步中央山脈巨石系統時間...</div>
+    </div>
+    <script>
+        // 12款世界特有熊科動物野性聲學資料庫（利用極低頻基音、狂暴 LFO 聲帶顫音與大量喉音氣流白噪音）
+        const bearDatabase = [
+            { name: "1 點：台灣黑熊領地警戒沉悶低吼 (Growl)", baseFreq: 75, noiseMix: 0.85, filterCutoff: 250, ms: 1300, type: "sawtooth" },
+            { name: "2 點：阿拉斯加棕熊爭奪鮭魚狂暴咆哮 (Roar)", baseFreq: 60, noiseMix: 0.90, filterCutoff: 200, ms: 2000, type: "sawtooth" },
+            { name: "3 點：北美黑熊遭遇驚嚇突發性噴氣聲 (Snort)", baseFreq: 140, noiseMix: 0.95, filterCutoff: 400, ms: 700, type: "triangle" },
+            { name: "4 點：北極熊在荒原冰川深沉防禦性呼氣", baseFreq: 50, noiseMix: 0.95, filterCutoff: 180, ms: 1800, type: "square" },
+            { name: "5 點：亞洲黑熊密林深處沉悶喘息低吟", baseFreq: 90, noiseMix: 0.75, filterCutoff: 280, ms: 1400, type: "sawtooth" },
+            { name: "6 點：大貓熊極為罕見的發情期羊鳴怪叫聲", baseFreq: 280, noiseMix: 0.35, filterCutoff: 750, ms: 1100, type: "triangle" },
+            { name: "7 點：安地斯眼鏡熊在樹冠層的警戒吠叫", baseFreq: 160, noiseMix: 0.60, filterCutoff: 500, ms: 900, type: "sawtooth" },
+            { name: "8 點：印度懶熊吸食白蟻特有的強烈空腔吸氣吸吮聲", baseFreq: 105, noiseMix: 0.90, filterCutoff: 450, ms: 1600, type: "triangle" },
+            { name: "9 點：馬來熊（太陽熊）體型小但高亢沙啞的怒吼", baseFreq: 190, noiseMix: 0.80, filterCutoff: 550, ms: 1200, type: "square" },
+            { name: "10 點：落磯山灰熊直立威嚇對手的世紀巨吼", baseFreq: 55, noiseMix: 0.92, filterCutoff: 210, ms: 2400, type: "sawtooth" },
+            { name: "11 點：孤獨小黑熊迷路尋母的悲鳴 (Bawl)", baseFreq: 240, noiseMix: 0.50, filterCutoff: 650, ms: 1100, type: "sine" },
+            { name: "12 點：史前遠古巨型短面熊撕裂峽谷的神秘萬獸咆哮", baseFreq: 42, noiseMix: 0.95, filterCutoff: 150, ms: 2800, type: "sawtooth" }
+        ];
+
+        // 熊科生物聲學動態合成引擎
+        function runCuckooEffect(idx) {
+            const bear = bearDatabase[idx];
+            document.getElementById('statusText').innerText = `🔊 咆哮中 ── ${bear.name}`;
+
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                const now = ctx.currentTime;
+                const duration = bear.ms / 1000;
+
+                // 核心控制組件
+                const osc = ctx.createOscillator();       // 聲帶模擬
+                const mainGain = ctx.createGain();       // 總音量線
+                const filter = ctx.createBiquadFilter(); // 胸腔過濾低通濾波器
+
+                // --- 產生高濃度不規則野性毛糙白噪音（模擬熊喉嚨強烈的撕裂破音與摩擦） ---
+                const bufferSize = ctx.sampleRate * duration;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noiseNode = ctx.createBufferSource();
+                noiseNode.buffer = buffer;
+                const noiseGain = ctx.createGain();
+
+                // 熊叫音頻參數設定
+                osc.type = bear.type;
+                osc.frequency.setValueAtTime(bear.baseFreq, now);
+                // 熊吼特徵：音頻在咆哮後半段會因為換氣而呈現極度低沉壓抑的衰減
+                osc.frequency.linearRampToValueAtTime(bear.baseFreq * 0.70, now + duration);
+
+                // 低頻振盪器 (LFO)：設定在 45Hz 的狂暴頻率，用來揉碎振盪器波形，模擬聲帶劇烈撕裂
+                const lfo = ctx.createOscillator();
+                const lfoGain = ctx.createGain();
+                lfo.frequency.setValueAtTime(45, now); 
+                lfoGain.gain.setValueAtTime(bear.baseFreq * 0.40, now);
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+
+                // 控制基音與沙啞噪音的比重調配
+                noiseGain.gain.setValueAtTime(bear.noiseMix * 0.35, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+                const oscGain = ctx.createGain();
+                oscGain.gain.setValueAtTime(1 - bear.noiseMix * 0.4, now);
+
+                // 低通共鳴濾波：將尖銳頻率全部削死，只留下 42Hz~250Hz 的厚重、野蠻體腔低音共振
+                filter.type = "lowpass";
+                filter.frequency.setValueAtTime(bear.filterCutoff, now);
+                filter.frequency.linearRampToValueAtTime(bear.filterCutoff * 0.75, now + duration);
+                filter.Q.setValueAtTime(6, now); // Q值拉高，增強低頻顆粒感
+
+                // 音量動態包絡
+                mainGain.gain.setValueAtTime(0, now);
+                mainGain.gain.linearRampToValueAtTime(0.6, now + 0.12); // 野性爆發式淡入
+                mainGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                // 節點鏈接
+                osc.connect(oscGain);
+                oscGain.connect(filter);
+                noiseNode.connect(noiseGain);
+                noiseGain.connect(filter);
+                filter.connect(mainGain);
+                mainGain.connect(ctx.destination);
+
+                // 啟動物理發聲
+                osc.start(now);
+                noiseNode.start(now);
+                lfo.start(now);
+
+                setTimeout(() => {
+                    osc.stop();
+                    noiseNode.stop();
+                    lfo.stop();
+                    ctx.close();
+                }, bear.ms);
+
+            } catch (error) {
+                console.error("黑熊音訊引擎啟動失敗:", error);
+            }
+
+            // 同步小樹洞門關開動畫
+            const door = document.getElementById('cuckooDoor');
+            door.classList.add('open');
+            setTimeout(() => { door.classList.remove('open'); }, bear.ms);
+        }
+
+        // 時鐘精準走時邏輯
+        let prevHr = -1;
+        function tickClock() {
+            const d = new Date();
+            const h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+
+            document.getElementById('secondHand').style.transform = `rotate(${(s/60)*360}deg)`;
+            document.getElementById('minuteHand').style.transform = `rotate(${(m/60)*360+(s/60)*6}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${((h%12)/12)*360+(m/60)*30}deg)`;
+
+            if (!document.getElementById('statusText').innerText.includes('🔊') && 
+                !document.getElementById('statusText').innerText.includes('🎲')) {
+                const pad = (num) => String(num).padStart(2, '0');
+                document.getElementById('statusText').innerText = `時間：${pad(h)}:${pad(m)}:${pad(s)}`;
+            }
+
+            // 【自動整點判定與台灣黑熊連擊報時】
+            if (m === 0 && s === 0 && h !== prevHr) {
+                prevHr = h;
+                const targetIdx = (h % 12 === 0) ? 11 : (h % 12) - 1;
+                let loops = h % 12 === 0 ? 12 : h % 12;
+                let current = 0;
+                
+                function loopCuckoo() {
+                    if (current < loops) {
+                        runCuckooEffect(targetIdx);
+                        current++;
+                        setTimeout(loopCuckoo, 2600); // 熊科咆哮較為漫長，間隔設定為 2.6 秒
+                    }
+                }
+                loopCuckoo();
+            }
+        }
+
+        // 按鈕監聽驅動
+        document.getElementById('randomBtn').addEventListener('click', () => {
+            const rand = Math.floor(Math.random() * 12);
+            document.getElementById('statusText').innerText = `🎲 隨機測試 ── [編號 ${rand + 1}]`;
+            runCuckooEffect(rand);
+        });
+
+        setInterval(tickClock, 1000);
+        tickClock();
+    </script>
+</body>
+</html>
